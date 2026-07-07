@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>复盘资产</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f4f1;
+      --paper: #fbfbf7;
+      --panel: #ffffff;
+      --ink: #050505;
+      --muted: #62645f;
+      --line: #bfc1bb;
+      --black: #050505;
+      --orange: #fc4c02;
+      --yellow: #f3f72f;
+      --pink: #f59adc;
+      --olive: #c6d04f;
+      --tan: #dfb24a;
+      --accent: var(--orange);
+      --accent-strong: #d63f00;
+      --warn: #a5522a;
+      --blue: #1f5f99;
+      --soft: #fff7d4;
+      --shadow: 0 14px 30px rgba(8, 8, 8, 0.12);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.035) 1px, transparent 1px) 0 0 / 64px 64px,
+        linear-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px) 0 0 / 64px 64px,
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid var(--black);
+      border-radius: 0;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: none;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      border-color: var(--black);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.ghost {
+      border-color: var(--black);
+      background: var(--yellow);
+      color: var(--black);
+    }
+
+    button.small {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--black);
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      box-shadow: inset 0 -3px 0 var(--orange);
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    label span {
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .app-shell {
+      width: min(960px, 100%);
+      margin: 0 auto;
+      padding: 18px 14px 108px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 0;
+      padding: 0;
+      margin-bottom: 14px;
+      background: var(--paper);
+      border: 1px solid var(--black);
+      box-shadow: var(--shadow);
+      min-height: 86px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar::before {
+      content: "";
+      width: 18px;
+      flex: 0 0 18px;
+      background: var(--orange);
+      border-right: 1px solid var(--black);
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      right: 92px;
+      top: 0;
+      width: 88px;
+      height: 100%;
+      background: var(--pink);
+      clip-path: polygon(36% 0, 100% 0, 64% 100%, 0 100%);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .top-title {
+      padding: 14px;
+      flex: 1;
+      z-index: 1;
+    }
+
+    .top-action {
+      width: 86px;
+      border-left: 1px solid var(--black);
+      display: grid;
+      place-items: stretch;
+      z-index: 1;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(34px, 12vw, 84px);
+      line-height: 0.88;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    h2 {
+      font-size: 24px;
+      line-height: 1.08;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    h3 {
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .date-line {
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .view {
+      display: none;
+      gap: 14px;
+    }
+
+    .view.active {
+      display: grid;
+    }
+
+    .section {
+      background: var(--paper);
+      border: 1px solid var(--black);
+      border-radius: 0;
+      box-shadow: var(--shadow);
+      padding: 0;
+      display: grid;
+      gap: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .section::before {
+      content: "";
+      height: 28px;
+      background: var(--black);
+      border-bottom: 1px solid var(--black);
+      display: block;
+    }
+
+    .focus-panel,
+    .capture-panel,
+    .list-panel {
+      background: var(--paper);
+    }
+
+    .low-panel,
+    .asset-panel,
+    .export-panel,
+    .preview-panel {
+      background: var(--paper);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 14px 15px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-header > div {
+      display: grid;
+      gap: 6px;
+    }
+
+    .section > .grid,
+    .section > .type-grid,
+    .section > label,
+    .section > .row,
+    .section > .item-list,
+    .section > .two-col {
+      margin: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section > button {
+      margin: 0 14px 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .row > * {
+      flex: 1 1 auto;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid var(--black);
+    }
+
+    .seg {
+      min-height: 48px;
+      border: 0;
+      border-right: 1px solid var(--black);
+      border-bottom: 1px solid var(--black);
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg.active {
+      border-color: var(--black);
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 900;
+    }
+
+    .seg:nth-child(2).active {
+      background: var(--pink);
+    }
+
+    .seg:nth-child(3).active {
+      background: var(--tan);
+    }
+
+    .seg:nth-child(4).active {
+      background: var(--olive);
+    }
+
+    .seg-mark {
+      width: 18px;
+      height: 18px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .seg.active .seg-mark {
+      border-radius: 0;
+      transform: rotate(45deg) scale(0.72);
+      background: currentColor;
+    }
+
+    .item-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--black);
+      border-radius: 0;
+      padding: 12px;
+      background: var(--panel);
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 0;
+      padding: 0 8px;
+      background: var(--yellow);
+      color: var(--black);
+      border: 1px solid var(--black);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .pill.warn {
+      background: var(--pink);
+      color: var(--black);
+    }
+
+    .pill.blue {
+      background: var(--olive);
+      color: var(--black);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      background: var(--black);
+      border: 1px solid var(--black);
+      backdrop-filter: blur(10px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      padding: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-btn {
+      min-height: 58px;
+      border: 0;
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--black);
+      display: grid;
+      gap: 3px;
+      place-items: center;
+      padding: 5px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-icon svg {
+      width: 23px;
+      height: 23px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .nav-label {
+      font-weight: 800;
+    }
+
+    .nav-btn.active {
+      color: var(--black);
+      background: var(--yellow);
+    }
+
+    .nav-btn:nth-child(2).active {
+      background: var(--pink);
+    }
+
+    .nav-btn:nth-child(3).active {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-row button {
+      white-space: nowrap;
+      flex: 0 0 auto;
+      min-height: 36px;
+      font-size: 13px;
+      background: var(--paper);
+    }
+
+    .filter-row button.primary {
+      background: var(--yellow);
+      color: var(--black);
+    }
+
+    .empty {
+      border: 1px dashed var(--black);
+      border-radius: 0;
+      padding: 16px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .preview {
+      min-height: 240px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      background: #202623;
+      color: #fff;
+      border-radius: 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 20;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -6px);
+    }
+
+    dialog {
+      width: min(620px, calc(100% - 24px));
+      border: 1px solid var(--black);
+      border-radius: 0;
+      padding: 0;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+    }
+
+    dialog::backdrop {
+      background: rgba(25, 28, 26, 0.35);
+    }
+
+    .dialog-body {
+      padding: 16px;
+      display: grid;
+      gap: 13px;
+      max-height: min(82vh, 760px);
+      overflow: auto;
+    }
+
+    .danger {
+      color: #8f2c1c;
+    }
+
+    @media (min-width: 760px) {
+      .app-shell {
+        padding-top: 30px;
+      }
+
+      .two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .view.active {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .type-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .bottom-nav {
+        width: min(520px, calc(100% - 32px));
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        bottom: 14px;
+        border: 1px solid var(--black);
+        border-radius: 0;
+        box-shadow: var(--shadow);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="top-title">
+        <h1>复盘资产</h1>
+        <p class="date-line" id="todayLabel"></p>
+      </div>
+      <div class="top-action">
+        <button class="small ghost" id="backupBtn" type="button">备份</button>
+      </div>
+    </header>
+
+    <section class="view active" id="todayView" aria-labelledby="todayTitle">
+      <div class="section focus-panel">
+        <div class="section-header">
+          <div>
+            <h2 id="todayTitle">今日关注</h2>
+            <p class="subtle">1 分钟，看清今天要把注意力放在哪里。</p>
+          </div>
+          <button class="small" id="saveFocusBtn" type="button">保存</button>
+        </div>
+        <div class="grid">
+          <label><span>今天要关注的长期目标</span><input id="focusedLongTermGoal" placeholder="例如：作品集里的一个案例、一个 SOP、一个职业判断"></label>
+          <label><span>今天公司工作能学到的 soft skills</span><input id="workSoftSkills" placeholder="例如：拒绝、推进、向上同步、临场表达"></label>
+          <label><span>今天哪里走偏了</span><input id="driftNote" placeholder="例如：被动响应、冲动消费、逃避、刷信息"></label>
+        </div>
+      </div>
+
+      <div class="section capture-panel">
+        <div class="section-header">
+          <div>
+            <h2>快速捕捉</h2>
+            <p class="subtle">只留一句话，不在白天做深度复盘。</p>
+          </div>
+        </div>
+        <div class="type-grid" id="captureTypes"></div>
+        <label><span>一句话</span><textarea id="captureText" placeholder="发生了什么？一句话就够。"></textarea></label>
+        <div class="grid" id="moneyFields" hidden>
+          <div class="two-col">
+            <label><span>想买什么</span><input id="moneyItem" placeholder="例如：键盘"></label>
+            <label><span>金额</span><input id="moneyAmount" inputmode="decimal" placeholder="例如：800"></label>
+          </div>
+          <div class="two-col">
+            <label><span>触发器</span><input id="moneyTrigger" placeholder="例如：累了、焦虑、奖励自己"></label>
+            <label><span>冷却到期时间</span><input id="moneyCooldown" type="datetime-local"></label>
+          </div>
+        </div>
+        <button class="primary" id="addCaptureBtn" type="button">保存捕捉</button>
+      </div>
+
+      <div class="section list-panel">
+        <div class="section-header">
+          <div>
+            <h2>今日素材</h2>
+            <p class="subtle">挑一条值得留下的，晚上转成资产。</p>
+          </div>
+        </div>
+        <div class="item-list" id="todayCaptures"></div>
+      </div>
+
+      <div class="section low-panel">
+        <div class="section-header">
+          <div>
+            <h2>低能量转化</h2>
+            <p class="subtle">累的时候，只填这 4 项也算有效。</p>
+          </div>
+        </div>
+        <label><span>今天一件事</span><textarea id="lowThing" placeholder="今天最值得留下的一件事"></textarea></label>
+        <label><span>我的判断</span><textarea id="lowJudgment" placeholder="这件事说明了什么？"></textarea></label>
+        <div class="two-col">
+          <label><span>放入哪个资产盒子</span>
+            <select id="lowSource">
+              <option value="cashflow_work">现金流工作</option>
+              <option value="personal_project">个人项目</option>
+              <option value="money">钱</option>
+              <option value="career_judgment">职业判断</option>
+            </select>
+          </label>
+          <label><span>明天小实验</span><input id="lowExperiment" placeholder="明天先做哪一步？"></label>
+        </div>
+        <button class="primary" id="addLowCardBtn" type="button">转成待补全资产卡</button>
+      </div>
+    </section>
+
+    <section class="view" id="assetsView" aria-labelledby="assetsTitle">
+      <div class="section asset-panel">
+        <div class="section-header">
+          <div>
+            <h2 id="assetsTitle">资产</h2>
+            <p class="subtle">列表优先看“下次什么时候用”，避免变回日记。</p>
+          </div>
+          <button class="small primary" id="newCardBtn" type="button">新建</button>
+        </div>
+        <div class="filter-row" id="assetFilters"></div>
+        <div class="item-list" id="assetList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="exportView" aria-labelledby="exportTitle">
+      <div class="section export-panel">
+        <div class="section-header">
+          <div>
+            <h2 id="exportTitle">周导出</h2>
+            <p class="subtle">复制到 Notion / Obsidian，或下载成 Markdown。</p>
+          </div>
+        </div>
+        <div class="two-col">
+          <label><span>起始日期</span><input id="weekStart" type="date"></label>
+          <label><span>结束日期</span><input id="weekEnd" type="date"></label>
+        </div>
+        <label><span>下周最需要留意的走偏点</span><input id="nextWeekDriftPoint" placeholder="例如：下班后刷信息导致作品集被挤掉"></label>
+        <label><span>本周最大的消费或逃避触发器</span><input id="moneyOrAvoidanceTrigger" placeholder="例如：疲惫后奖励性消费"></label>
+        <label><span>本周更确定 / 更否定的职业判断</span><input id="careerJudgment" placeholder="例如：更确定自己不想长期做纯执行型工作"></label>
+        <div class="row">
+          <button id="copyMarkdownBtn" class="primary" type="button">复制 Markdown</button>
+          <button id="downloadMarkdownBtn" type="button">下载 .md</button>
+        </div>
+      </div>
+      <div class="section preview-panel">
+        <div class="section-header">
+          <h2>Markdown 预览</h2>
+          <button class="small" id="refreshMarkdownBtn" type="button">刷新</button>
+        </div>
+        <textarea class="preview" id="markdownPreview" spellcheck="false"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="主导航">
+    <button class="nav-btn active" data-view="todayView" type="button" aria-label="今日">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5h16v14H4Z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg>
+      </span>
+      <span class="nav-label">TODAY</span>
+    </button>
+    <button class="nav-btn" data-view="assetsView" type="button" aria-label="资产">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 20V4h14v16H5Z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg>
+      </span>
+      <span class="nav-label">CARDS</span>
+    </button>
+    <button class="nav-btn" data-view="exportView" type="button" aria-label="导出">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 4v10"></path><path d="M8 10l4 4 4-4"></path><path d="M5 20h14"></path></svg>
+      </span>
+      <span class="nav-label">EXPORT</span>
+    </button>
+  </nav>
+
+  <dialog id="cardDialog">
+    <form method="dialog" class="dialog-body" id="cardForm">
+      <div class="section-header">
+        <div>
+          <h2 id="cardDialogTitle">资产卡</h2>
+          <p class="subtle">“下次什么时候用”和“下次第一步”是完成资产化的关键。</p>
+        </div>
+        <button class="ghost small" value="cancel" type="button" id="closeCardDialog">关闭</button>
+      </div>
+      <input id="cardId" type="hidden">
+      <label><span>标题</span><input id="cardTitle" required></label>
+      <div class="two-col">
+        <label><span>日期</span><input id="cardDate" type="date" required></label>
+        <label><span>来源</span>
+          <select id="cardSource">
+            <option value="cashflow_work">现金流工作</option>
+            <option value="personal_project">个人项目</option>
+            <option value="money">钱</option>
+            <option value="career_judgment">职业判断</option>
+          </select>
+        </label>
+      </div>
+      <label><span>发生了什么</span><textarea id="cardWhatHappened" required></textarea></label>
+      <label><span>我的判断</span><textarea id="cardJudgment" required></textarea></label>
+      <label><span>可迁移能力</span><input id="cardTransferableSkill" placeholder="例如：沟通、拒绝、推进、表达、判断"></label>
+      <label><span>下次什么时候用</span><textarea id="cardNextUseScenario" placeholder="当什么情况再次出现时？"></textarea></label>
+      <label><span>下次第一步</span><textarea id="cardNextFirstStep" placeholder="触发时第一步做什么？"></textarea></label>
+      <div class="two-col">
+        <label><span>SOP 候选</span>
+          <select id="cardIsSopCandidate">
+            <option value="false">否</option>
+            <option value="true">是</option>
+          </select>
+        </label>
+        <label><span>明天小实验</span><input id="cardTomorrowExperiment"></label>
+      </div>
+      <label><span>备注</span><textarea id="cardNotes"></textarea></label>
+      <div class="row">
+        <button class="primary" id="saveCardBtn" type="submit">保存资产卡</button>
+        <button id="deleteCardBtn" class="danger" type="button">删除</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="backupDialog">
+    <div class="dialog-body">
+      <div class="section-header">
+        <div>
+          <h2>备份与恢复</h2>
+          <p class="subtle">跨设备使用时，把 JSON 备份从一台设备复制到另一台设备再恢复。</p>
+        </div>
+        <button class="ghost small" id="closeBackupDialog" type="button">关闭</button>
+      </div>
+      <div class="row">
+        <button class="primary" id="copyBackupBtn" type="button">复制备份 JSON</button>
+        <button id="downloadBackupBtn" type="button">下载备份</button>
+      </div>
+      <label><span>恢复 JSON</span><textarea id="restoreText" placeholder="把备份 JSON 粘贴到这里"></textarea></label>
+      <button id="restoreBackupBtn" type="button">恢复到本机浏览器</button>
+      <p class="subtle">恢复会覆盖当前浏览器里的本地数据。建议先复制一份现有备份。</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "review-assets-mvp-v1";
+    const SOURCE_LABELS = {
+      cashflow_work: "现金流工作",
+      personal_project: "个人项目",
+      money: "钱",
+      career_judgment: "职业判断"
+    };
+    const TYPE_LABELS = {
+      soft_skill: "soft skill",
+      project: "项目",
+      money: "钱",
+      career_judgment: "职业判断"
+    };
+    const TYPES = Object.keys(TYPE_LABELS);
+    const FILTERS = [
+      ["all", "全部"],
+      ["soft_skill", "soft skill"],
+      ["personal_project", "项目"],
+      ["money", "钱"],
+      ["career_judgment", "职业判断"],
+      ["sop", "SOP 候选"]
+    ];
+
+    let state = loadState();
+    let activeCaptureType = "soft_skill";
+    let activeFilter = "all";
+
+    const $ = (id) => document.getElementById(id);
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function nowTime() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function makeId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2, 8)}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (error) {
+        console.warn(error);
+      }
+      return normalizeState({});
+    }
+
+    function normalizeState(input) {
+      return {
+        dailyNotes: Array.isArray(input.dailyNotes) ? input.dailyNotes : [],
+        captures: Array.isArray(input.captures) ? input.captures : [],
+        assetCards: Array.isArray(input.assetCards) ? input.assetCards : [],
+        weeklyReviews: Array.isArray(input.weeklyReviews) ? input.weeklyReviews : []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function escapeMd(value) {
+      return (value || "").trim() || " ";
+    }
+
+    function sourceToCaptureType(source) {
+      if (source === "personal_project") return "project";
+      return source;
+    }
+
+    function captureTypeToSource(type) {
+      if (type === "project") return "personal_project";
+      if (type === "soft_skill") return "cashflow_work";
+      return type;
+    }
+
+    function getDailyNote(date = todayISO()) {
+      let note = state.dailyNotes.find((item) => item.date === date);
+      if (!note) {
+        note = { date, focusedLongTermGoal: "", workSoftSkills: "", driftNote: "" };
+        state.dailyNotes.push(note);
+      }
+      return note;
+    }
+
+    function getWeekRange(date = new Date()) {
+      const day = date.getDay() || 7;
+      const start = new Date(date);
+      start.setDate(date.getDate() - day + 1);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      return [start.toISOString().slice(0, 10), end.toISOString().slice(0, 10)];
+    }
+
+    function dateInRange(date, start, end) {
+      return date >= start && date <= end;
+    }
+
+    function init() {
+      $("todayLabel").textContent = new Intl.DateTimeFormat("zh-CN", {
+        dateStyle: "full"
+      }).format(new Date());
+
+      renderCaptureTypes();
+      renderFilters();
+      bindEvents();
+      setupToday();
+      setupWeek();
+      renderAll();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".nav-btn").forEach((button) => {
+        button.addEventListener("click", () => switchView(button.dataset.view));
+      });
+      $("saveFocusBtn").addEventListener("click", saveFocus);
+      $("addCaptureBtn").addEventListener("click", addCapture);
+      $("addLowCardBtn").addEventListener("click", addLowCard);
+      $("newCardBtn").addEventListener("click", () => openCardDialog());
+      $("closeCardDialog").addEventListener("click", () => $("cardDialog").close());
+      $("cardForm").addEventListener("submit", saveCardFromForm);
+      $("deleteCardBtn").addEventListener("click", deleteCurrentCard);
+      $("refreshMarkdownBtn").addEventListener("click", renderMarkdown);
+      $("copyMarkdownBtn").addEventListener("click", copyMarkdown);
+      $("downloadMarkdownBtn").addEventListener("click", downloadMarkdown);
+      $("weekStart").addEventListener("change", saveWeeklyReview);
+      $("weekEnd").addEventListener("change", saveWeeklyReview);
+      $("nextWeekDriftPoint").addEventListener("input", saveWeeklyReview);
+      $("moneyOrAvoidanceTrigger").addEventListener("input", saveWeeklyReview);
+      $("careerJudgment").addEventListener("input", saveWeeklyReview);
+      $("backupBtn").addEventListener("click", () => $("backupDialog").showModal());
+      $("closeBackupDialog").addEventListener("click", () => $("backupDialog").close());
+      $("copyBackupBtn").addEventListener("click", copyBackup);
+      $("downloadBackupBtn").addEventListener("click", downloadBackup);
+      $("restoreBackupBtn").addEventListener("click", restoreBackup);
+    }
+
+    function renderCaptureTypes() {
+      const wrap = $("captureTypes");
+      wrap.innerHTML = TYPES.map((type) => (
+        `<button class="seg ${type === activeCaptureType ? "active" : ""}" type="button" data-type="${type}"><span>${TYPE_LABELS[type]}</span><i class="seg-mark" aria-hidden="true"></i></button>`
+      )).join("");
+      wrap.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeCaptureType = button.dataset.type;
+          $("moneyFields").hidden = activeCaptureType !== "money";
+          renderCaptureTypes();
+        });
+      });
+    }
+
+    function renderFilters() {
+      const wrap = $("assetFilters");
+      wrap.innerHTML = FILTERS.map(([key, label]) => (
+        `<button class="${key === activeFilter ? "primary" : ""}" type="button" data-filter="${key}">${label}</button>`
+      )).join("");
+      wrap.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeFilter = button.dataset.filter;
+          renderFilters();
+          renderAssets();
+        });
+      });
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === viewId));
+      document.querySelectorAll(".nav-btn").forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
+      if (viewId === "exportView") renderMarkdown();
+    }
+
+    function setupToday() {
+      const note = getDailyNote();
+      $("focusedLongTermGoal").value = note.focusedLongTermGoal || "";
+      $("workSoftSkills").value = note.workSoftSkills || "";
+      $("driftNote").value = note.driftNote || "";
+      saveState();
+    }
+
+    function saveFocus() {
+      const note = getDailyNote();
+      note.focusedLongTermGoal = $("focusedLongTermGoal").value.trim();
+      note.workSoftSkills = $("workSoftSkills").value.trim();
+      note.driftNote = $("driftNote").value.trim();
+      saveState();
+      showToast("今日关注已保存");
+    }
+
+    function addCapture() {
+      const text = $("captureText").value.trim();
+      if (!text) {
+        showToast("先写一句发生了什么");
+        return;
+      }
+      const extra = {};
+      if (activeCaptureType === "money") {
+        extra.item = $("moneyItem").value.trim();
+        extra.amount = $("moneyAmount").value.trim();
+        extra.trigger = $("moneyTrigger").value.trim();
+        extra.cooldown = $("moneyCooldown").value;
+      }
+      state.captures.unshift({
+        id: makeId("capture"),
+        date: todayISO(),
+        time: nowTime(),
+        type: activeCaptureType,
+        text,
+        convertedToCardId: null,
+        extra
+      });
+      $("captureText").value = "";
+      ["moneyItem", "moneyAmount", "moneyTrigger", "moneyCooldown"].forEach((id) => $(id).value = "");
+      saveState();
+      renderAll();
+      showToast("已保存捕捉");
+    }
+
+    function addLowCard() {
+      const thing = $("lowThing").value.trim();
+      const judgment = $("lowJudgment").value.trim();
+      if (!thing || !judgment) {
+        showToast("低能量版至少填一件事和判断");
+        return;
+      }
+      const card = {
+        id: makeId("card"),
+        title: thing.slice(0, 26),
+        date: todayISO(),
+        source: $("lowSource").value,
+        whatHappened: thing,
+        judgment,
+        transferableSkill: "",
+        nextUseScenario: "",
+        nextFirstStep: "",
+        isSopCandidate: false,
+        tomorrowExperiment: $("lowExperiment").value.trim(),
+        notes: "",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      state.assetCards.unshift(card);
+      ["lowThing", "lowJudgment", "lowExperiment"].forEach((id) => $(id).value = "");
+      saveState();
+      renderAll();
+      showToast("已生成待补全资产卡");
+    }
+
+    function convertCapture(captureId) {
+      const capture = state.captures.find((item) => item.id === captureId);
+      if (!capture) return;
+      const card = {
+        id: makeId("card"),
+        title: capture.text.slice(0, 26),
+        date: capture.date,
+        source: captureTypeToSource(capture.type),
+        whatHappened: capture.text,
+        judgment: "",
+        transferableSkill: capture.type === "soft_skill" ? "" : "",
+        nextUseScenario: "",
+        nextFirstStep: "",
+        isSopCandidate: false,
+        tomorrowExperiment: "",
+        notes: capture.type === "money" ? moneyExtraText(capture.extra) : "",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      state.assetCards.unshift(card);
+      capture.convertedToCardId = card.id;
+      saveState();
+      renderAll();
+      openCardDialog(card.id);
+    }
+
+    function moneyExtraText(extra = {}) {
+      const lines = [];
+      if (extra.item) lines.push(`想买什么：${extra.item}`);
+      if (extra.amount) lines.push(`金额：${extra.amount}`);
+      if (extra.trigger) lines.push(`触发器：${extra.trigger}`);
+      if (extra.cooldown) lines.push(`冷却到期时间：${extra.cooldown}`);
+      return lines.join("\n");
+    }
+
+    function renderAll() {
+      renderCaptures();
+      renderAssets();
+      renderMarkdown();
+    }
+
+    function renderCaptures() {
+      const today = todayISO();
+      const captures = state.captures.filter((item) => item.date === today);
+      const wrap = $("todayCaptures");
+      if (!captures.length) {
+        wrap.innerHTML = `<div class="empty">今天还没有素材。一句话就够，不需要完整。</div>`;
+        return;
+      }
+      wrap.innerHTML = captures.map((item) => `
+        <article class="item">
+          <div class="item-head">
+            <div>
+              <div class="item-title">${html(item.text)}</div>
+              <div class="meta">
+                <span class="pill">${TYPE_LABELS[item.type]}</span>
+                <span>${item.time}</span>
+                ${item.convertedToCardId ? `<span class="pill blue">已转资产</span>` : ""}
+              </div>
+            </div>
+            <button class="small" type="button" data-convert="${item.id}" ${item.convertedToCardId ? "disabled" : ""}>转资产</button>
+          </div>
+          ${item.type === "money" && moneyExtraText(item.extra) ? `<p class="subtle">${html(moneyExtraText(item.extra)).replaceAll("\n", "<br>")}</p>` : ""}
+        </article>
+      `).join("");
+      wrap.querySelectorAll("[data-convert]").forEach((button) => {
+        button.addEventListener("click", () => convertCapture(button.dataset.convert));
+      });
+    }
+
+    function renderAssets() {
+      let cards = [...state.assetCards];
+      if (activeFilter === "sop") cards = cards.filter((card) => card.isSopCandidate);
+      if (activeFilter !== "all" && activeFilter !== "sop") {
+        cards = cards.filter((card) => sourceToCaptureType(card.source) === activeFilter || card.source === activeFilter);
+      }
+      const wrap = $("assetList");
+      if (!cards.length) {
+        wrap.innerHTML = `<div class="empty">还没有资产卡。可以从今日素材转一张，或者直接新建。</div>`;
+        return;
+      }
+      wrap.innerHTML = cards.map((card) => {
+        const complete = card.nextUseScenario && card.nextFirstStep;
+        return `
+          <article class="item">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${html(card.title || "未命名资产卡")}</div>
+                <div class="meta">
+                  <span>${card.date}</span>
+                  <span class="pill">${SOURCE_LABELS[card.source] || card.source}</span>
+                  ${card.isSopCandidate ? `<span class="pill blue">SOP 候选</span>` : ""}
+                  ${complete ? `<span class="pill">已完成</span>` : `<span class="pill warn">待补全</span>`}
+                </div>
+              </div>
+              <button class="small" type="button" data-edit="${card.id}">编辑</button>
+            </div>
+            <p class="subtle">下次什么时候用：${html(card.nextUseScenario || "还没写")}</p>
+            <p class="subtle">下次第一步：${html(card.nextFirstStep || "还没写")}</p>
+          </article>
+        `;
+      }).join("");
+      wrap.querySelectorAll("[data-edit]").forEach((button) => {
+        button.addEventListener("click", () => openCardDialog(button.dataset.edit));
+      });
+    }
+
+    function openCardDialog(cardId) {
+      const card = state.assetCards.find((item) => item.id === cardId) || {
+        id: "",
+        title: "",
+        date: todayISO(),
+        source: "cashflow_work",
+        whatHappened: "",
+        judgment: "",
+        transferableSkill: "",
+        nextUseScenario: "",
+        nextFirstStep: "",
+        isSopCandidate: false,
+        tomorrowExperiment: "",
+        notes: ""
+      };
+      $("cardDialogTitle").textContent = card.id ? "编辑资产卡" : "新建资产卡";
+      $("cardId").value = card.id;
+      $("cardTitle").value = card.title || "";
+      $("cardDate").value = card.date || todayISO();
+      $("cardSource").value = card.source || "cashflow_work";
+      $("cardWhatHappened").value = card.whatHappened || "";
+      $("cardJudgment").value = card.judgment || "";
+      $("cardTransferableSkill").value = card.transferableSkill || "";
+      $("cardNextUseScenario").value = card.nextUseScenario || "";
+      $("cardNextFirstStep").value = card.nextFirstStep || "";
+      $("cardIsSopCandidate").value = String(Boolean(card.isSopCandidate));
+      $("cardTomorrowExperiment").value = card.tomorrowExperiment || "";
+      $("cardNotes").value = card.notes || "";
+      $("deleteCardBtn").hidden = !card.id;
+      $("cardDialog").showModal();
+    }
+
+    function saveCardFromForm(event) {
+      event.preventDefault();
+      const id = $("cardId").value || makeId("card");
+      const existing = state.assetCards.find((item) => item.id === id);
+      const card = existing || { id, createdAt: new Date().toISOString() };
+      Object.assign(card, {
+        title: $("cardTitle").value.trim(),
+        date: $("cardDate").value,
+        source: $("cardSource").value,
+        whatHappened: $("cardWhatHappened").value.trim(),
+        judgment: $("cardJudgment").value.trim(),
+        transferableSkill: $("cardTransferableSkill").value.trim(),
+        nextUseScenario: $("cardNextUseScenario").value.trim(),
+        nextFirstStep: $("cardNextFirstStep").value.trim(),
+        isSopCandidate: $("cardIsSopCandidate").value === "true",
+        tomorrowExperiment: $("cardTomorrowExperiment").value.trim(),
+        notes: $("cardNotes").value.trim(),
+        updatedAt: new Date().toISOString()
+      });
+      if (!existing) state.assetCards.unshift(card);
+      saveState();
+      $("cardDialog").close();
+      renderAll();
+      showToast("资产卡已保存");
+    }
+
+    function deleteCurrentCard() {
+      const id = $("cardId").value;
+      if (!id) return;
+      if (!window.confirm("确定删除这张资产卡吗？")) return;
+      state.assetCards = state.assetCards.filter((item) => item.id !== id);
+      state.captures.forEach((capture) => {
+        if (capture.convertedToCardId === id) capture.convertedToCardId = null;
+      });
+      saveState();
+      $("cardDialog").close();
+      renderAll();
+      showToast("已删除");
+    }
+
+    function setupWeek() {
+      const [start, end] = getWeekRange();
+      $("weekStart").value = start;
+      $("weekEnd").value = end;
+      loadWeeklyReview();
+    }
+
+    function currentWeeklyReview() {
+      const weekStart = $("weekStart").value;
+      const weekEnd = $("weekEnd").value;
+      let review = state.weeklyReviews.find((item) => item.weekStart === weekStart && item.weekEnd === weekEnd);
+      if (!review) {
+        review = { weekStart, weekEnd, nextWeekDriftPoint: "", moneyOrAvoidanceTrigger: "", careerJudgment: "" };
+        state.weeklyReviews.push(review);
+      }
+      return review;
+    }
+
+    function loadWeeklyReview() {
+      const review = currentWeeklyReview();
+      $("nextWeekDriftPoint").value = review.nextWeekDriftPoint || "";
+      $("moneyOrAvoidanceTrigger").value = review.moneyOrAvoidanceTrigger || "";
+      $("careerJudgment").value = review.careerJudgment || "";
+    }
+
+    function syncWeeklyReviewFields() {
+      const review = currentWeeklyReview();
+      review.nextWeekDriftPoint = $("nextWeekDriftPoint").value.trim();
+      review.moneyOrAvoidanceTrigger = $("moneyOrAvoidanceTrigger").value.trim();
+      review.careerJudgment = $("careerJudgment").value.trim();
+      saveState();
+      return review;
+    }
+
+    function saveWeeklyReview() {
+      syncWeeklyReviewFields();
+      renderMarkdown();
+    }
+
+    function generateMarkdown() {
+      const start = $("weekStart").value;
+      const end = $("weekEnd").value;
+      const review = syncWeeklyReviewFields();
+      const cards = state.assetCards.filter((card) => dateInRange(card.date, start, end));
+      const captures = state.captures.filter((capture) => dateInRange(capture.date, start, end));
+      const softCards = cards.filter((card) => card.source === "cashflow_work");
+      const projectCards = cards.filter((card) => card.source === "personal_project");
+      const moneyCards = cards.filter((card) => card.source === "money");
+      const careerCards = cards.filter((card) => card.source === "career_judgment");
+      const sopCards = cards.filter((card) => card.isSopCandidate);
+      const moneyCaptures = captures.filter((capture) => capture.type === "money");
+
+      return [
+        `# 复盘资产周报：${start} - ${end}`,
+        "",
+        "## 1. 本周 soft skill 素材",
+        renderCardBlock(softCards, true),
+        "",
+        "## 2. 本周项目卡片素材",
+        renderCardBlock(projectCards, false, "可复用材料"),
+        "",
+        "## 3. 本周 SOP 候选",
+        sopCards.length ? sopCards.map((card) => [
+          `### ${escapeMd(card.title)}`,
+          `- 重复出现的场景：${escapeMd(card.nextUseScenario)}`,
+          `- 目前有效的做法：${escapeMd(card.judgment)}`,
+          `- 下次第一步：${escapeMd(card.nextFirstStep)}`
+        ].join("\n")).join("\n\n") : "- 本周暂无",
+        "",
+        "## 4. 本周消费触发器",
+        renderMoneyBlock(moneyCards, moneyCaptures),
+        "",
+        "## 5. 本周职业判断",
+        careerCards.length ? careerCards.map((card) => [
+          `### ${escapeMd(card.title)}`,
+          `- 来自哪件事：${escapeMd(card.whatHappened)}`,
+          `- 更确定了什么：${escapeMd(card.judgment)}`,
+          `- 更否定了什么： `,
+          `- 对下周选择的影响：${escapeMd(card.nextFirstStep)}`
+        ].join("\n")).join("\n\n") : "- 本周暂无",
+        "",
+        "## 6. 下周最需要留意的走偏点",
+        `- 走偏点：${escapeMd(review.nextWeekDriftPoint)}`,
+        `- 应对动作：${escapeMd(review.moneyOrAvoidanceTrigger)}`,
+        "- 触发时第一步： ",
+        ""
+      ].join("\n");
+    }
+
+    function renderCardBlock(cards, includeSkill, reusableLabel = null) {
+      if (!cards.length) return "- 本周暂无";
+      return cards.map((card) => {
+        const lines = [
+          `### ${escapeMd(card.title)}`,
+          `- 日期：${escapeMd(card.date)}`,
+          `- 来源：${escapeMd(SOURCE_LABELS[card.source])}`,
+          `- 发生了什么：${escapeMd(card.whatHappened)}`,
+          `- 我的判断：${escapeMd(card.judgment)}`
+        ];
+        if (includeSkill) lines.push(`- 可迁移能力：${escapeMd(card.transferableSkill)}`);
+        if (reusableLabel) lines.push(`- ${reusableLabel}：${escapeMd(card.notes || card.tomorrowExperiment)}`);
+        lines.push(`- 下次什么时候用：${escapeMd(card.nextUseScenario)}`);
+        lines.push(`- 下次第一步：${escapeMd(card.nextFirstStep)}`);
+        if (includeSkill) lines.push(`- SOP 候选：${card.isSopCandidate ? "是" : "否"}`);
+        return lines.join("\n");
+      }).join("\n\n");
+    }
+
+    function renderMoneyBlock(cards, captures) {
+      const lines = [];
+      captures.forEach((capture) => {
+        lines.push([
+          `- 想买什么：${escapeMd(capture.extra && capture.extra.item)}`,
+          `- 金额：${escapeMd(capture.extra && capture.extra.amount)}`,
+          `- 触发器：${escapeMd(capture.extra && capture.extra.trigger || capture.text)}`,
+          "- 24 小时后决定： "
+        ].join("\n"));
+      });
+      cards.forEach((card) => {
+        lines.push([
+          `- 想买什么：${escapeMd(card.title)}`,
+          "- 金额： ",
+          `- 触发器：${escapeMd(card.judgment || card.whatHappened)}`,
+          `- 24 小时后决定：${escapeMd(card.nextFirstStep)}`
+        ].join("\n"));
+      });
+      return lines.length ? lines.join("\n\n") : "- 本周暂无";
+    }
+
+    function renderMarkdown() {
+      if (!$("markdownPreview")) return;
+      $("markdownPreview").value = generateMarkdown();
+    }
+
+    async function copyText(text, successMessage) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        temp.remove();
+      }
+      showToast(successMessage);
+    }
+
+    function copyMarkdown() {
+      const markdown = generateMarkdown();
+      $("markdownPreview").value = markdown;
+      copyText(markdown, "Markdown 已复制");
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadMarkdown() {
+      const start = $("weekStart").value;
+      const end = $("weekEnd").value;
+      downloadFile(`复盘资产周报-${start}_to_${end}.md`, generateMarkdown(), "text/markdown;charset=utf-8");
+      showToast("Markdown 已下载");
+    }
+
+    function copyBackup() {
+      copyText(JSON.stringify(state, null, 2), "备份 JSON 已复制");
+    }
+
+    function downloadBackup() {
+      downloadFile(`复盘资产备份-${todayISO()}.json`, JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+      showToast("备份已下载");
+    }
+
+    function restoreBackup() {
+      const text = $("restoreText").value.trim();
+      if (!text) {
+        showToast("先粘贴备份 JSON");
+        return;
+      }
+      try {
+        const nextState = normalizeState(JSON.parse(text));
+        if (!window.confirm("恢复会覆盖当前浏览器里的数据，确定继续吗？")) return;
+        state = nextState;
+        saveState();
+        setupToday();
+        loadWeeklyReview();
+        renderAll();
+        $("backupDialog").close();
+        showToast("已恢复备份");
+      } catch (error) {
+        showToast("JSON 格式不对");
+      }
+    }
+
+    function html(value) {
+      return String(value || "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
