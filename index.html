@@ -848,6 +848,20 @@
       return new Date().toISOString().slice(0, 10);
     }
 
+    function timestampSlug() {
+      const date = new Date();
+      const pad = (value) => String(value).padStart(2, "0");
+      return [
+        date.getFullYear(),
+        pad(date.getMonth() + 1),
+        pad(date.getDate())
+      ].join("-") + "_" + [
+        pad(date.getHours()),
+        pad(date.getMinutes()),
+        pad(date.getSeconds())
+      ].join("-");
+    }
+
     function nowTime() {
       return new Date().toTimeString().slice(0, 5);
     }
@@ -1430,7 +1444,7 @@
     }
 
     function downloadBackup() {
-      downloadFile(`复盘资产备份-${todayISO()}.json`, JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+      downloadFile(`复盘资产备份-${timestampSlug()}.json`, JSON.stringify(state, null, 2), "application/json;charset=utf-8");
       showToast("备份已下载");
     }
 
